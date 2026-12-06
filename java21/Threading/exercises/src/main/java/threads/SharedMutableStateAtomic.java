@@ -1,11 +1,12 @@
 package threads;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
-public class SharedMutableState {
+public class SharedMutableStateAtomic {
     public static void main(String[] args) throws InterruptedException {
 
-        Counter  counter = new Counter();
+        AtomicCounter  counter = new AtomicCounter();
 
         Runnable task = () -> {
             System.out.println("Incrementando desde el thread: " + Thread.currentThread().getName());
@@ -35,13 +36,13 @@ public class SharedMutableState {
 }
 
 
-    public static class Counter{
-        private int count = 0;
-        public synchronized void increment(){
-            count ++;
+    public static class AtomicCounter{
+        private final AtomicInteger count = new AtomicInteger(0);
+        public void increment(){
+            count.incrementAndGet();
         }
         public int getCount(){
-            return count;
+            return count.get();
         }
     }
 }
