@@ -15,14 +15,9 @@ import java.util.stream.IntStream;
 public class SharedMutableStateAtomic {
     public static void main(String[] args) throws InterruptedException {
 
-        // Medición simple para comparar las tres variantes. Incluye la creación de hilos,
-        // los println y el calentamiento del JIT: es orientativa, no un benchmark riguroso
-        // (para eso existe JMH).
         long start = System.nanoTime();
         AtomicCounter  counter = new AtomicCounter();
 
-        // Cada hilo incrementa el MISMO contador un millón de veces.
-        // Resultado esperado con 3 hilos: 3_000_000.
         Runnable task = () -> {
             System.out.println("Incrementando desde el thread: " + Thread.currentThread().getName());
             IntStream.range(0,1000_000).forEach(i -> {
@@ -39,13 +34,10 @@ public class SharedMutableStateAtomic {
         t2.setName("t2");
         t3.setName("t3");
 
-        // Los tres hilos compiten por actualizar el estado compartido.
         t1.start();
         t2.start();
         t3.start();
 
-        // Esperar a todos antes de leer. Además, join() garantiza (happens-before)
-        // que main ve todo lo que escribieron los hilos terminados.
         t1.join();
         t2.join();
         t3.join();
@@ -57,14 +49,8 @@ public class SharedMutableStateAtomic {
 
 
     public static class AtomicCounter{
-        // final: la referencia no cambia; el valor interno sí, de forma atómica.
-        // AtomicInteger también garantiza visibilidad, igual que volatile.
         private final AtomicInteger count = new AtomicInteger(0);
         public void increment(){
-            // Suma 1 de forma atómica. La idea base es CAS (compare-and-set): escribir solo
-            // si el valor no cambió desde que se leyó; si cambió, reintentar.
-            // Ideal para una sola variable. Para mantener consistentes varias a la vez,
-            // usar synchronized o un Lock.
             count.incrementAndGet();
         }
         public int getCount(){
