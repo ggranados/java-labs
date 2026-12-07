@@ -40,8 +40,6 @@ public class SimpleThreadingExecutorService {
 
         executor.shutdown();
 
-        executor.shutdown();
-
         try {
             if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
                 executor.shutdownNow();

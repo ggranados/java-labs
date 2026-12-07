@@ -12,17 +12,17 @@ import java.util.stream.IntStream;
  * En vez de crear cada Thread a mano, se envían tareas a un pool que
  * administra y reutiliza los hilos.
  *
- * Atención: esta versión NO es thread-safe. Tiene dos problemas:
- *  1. increment() no está sincronizado: count++ son tres pasos (leer, sumar,
- *     escribir) y al intercalarse se pierden incrementos (condición de carrera).
- *  2. main no espera a las tareas: shutdown() no bloquea, así que el total
- *     puede imprimirse antes de que terminen.
+ * Las tres tareas (Runnable) comparten un mismo contador mutable, por lo que
+ * necesita protección:
+ *  1. Atomicidad: AtomicInteger.incrementAndGet() hace leer-sumar-escribir como
+ *     un solo paso indivisible, así no se pierden incrementos.
+ *  2. Espera: shutdown() no bloquea, así que main usa awaitTermination() antes
+ *     de leer el total.
  *
- * Qué observar: el total suele ser menor que 3_000_000 (incluso 0) y cambia
- * entre ejecuciones.
+ * Qué observar: el total es 3_000_000 si las tareas terminan dentro del tiempo
+ * de espera. El orden de los mensajes de cada hilo puede cambiar.
  *
- * Para corregirlo: hacer increment() synchronized (o usar AtomicInteger) y,
- * después de shutdown(), llamar a executor.awaitTermination(...).
+ * Comparar con SimpleThreadingExecutorAndCallables, que evita compartir estado.
  */
 public class SharedMutableStateExecutorService {
     public static void main(String[] args) throws InterruptedException {
